@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stilisiertes QR-Symbol: drei Eck-Marker plus ein paar Datenpunkte, in der 66dp-Sicherheitszone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Eck-Marker oben links -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M32,32h18v18h-18z M36,36v10h10v-10z" android:fillType="evenOdd" />
+    <path android:fillColor="#FFFFFF" android:pathData="M39,39h4v4h-4z" />
+
+    <!-- Eck-Marker oben rechts -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M58,32h18v18h-18z M62,36v10h10v-10z" android:fillType="evenOdd" />
+    <path android:fillColor="#FFFFFF" android:pathData="M65,39h4v4h-4z" />
+
+    <!-- Eck-Marker unten links -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M32,58h18v18h-18z M36,62v10h10v-10z" android:fillType="evenOdd" />
+    <path android:fillColor="#FFFFFF" android:pathData="M39,65h4v4h-4z" />
+
+    <!-- Datenpunkte -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M58,58h6v6h-6z M70,58h6v6h-6z M64,64h6v6h-6z M58,70h6v6h-6z M70,70h6v6h-6z" />
+</vector>

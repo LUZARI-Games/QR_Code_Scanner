@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QR Scanner</string>
+    <string name="hint">QR-Code in den Rahmen halten</string>
+    <string name="result_title">Gescannt</string>
+    <string name="scan_again">Neu scannen</string>
+    <string name="permission_text">Die App braucht Zugriff auf die Kamera, um QR-Codes zu scannen.</string>
+    <string name="permission_button">Kamera erlauben</string>
+</resources>
