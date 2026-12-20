@@ -11,7 +11,8 @@ android {
         applicationId = "com.luzari.qrscanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
+        // Jeder GitHub-Build bekommt automatisch eine höhere Versionsnummer (Pflicht für Google Play)
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(10) ?: 3
         versionName = "1.1.0"
 
         // nur ARM-Handys (fast alle) – hält die APK klein

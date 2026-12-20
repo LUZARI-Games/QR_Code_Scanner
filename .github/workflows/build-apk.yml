@@ -1,14 +1,19 @@
 name: Build APK
-# Baut bei jedem Push auf main eine Test-APK und ein unsigniertes Store-Bundle (AAB).
+# main:    Test-APK + Store-Bundle bauen, GitHub-Release anlegen, in den internen Test von Google Play hochladen
+# release: zusätzlich in die Produktion von Google Play hochladen
 
 on:
   push:
-    branches: [main]
+    branches: [main, release]
     paths-ignore: ['docs/**', 'store/**', 'README.md']
   workflow_dispatch:
 
 permissions:
   contents: write
+
+env:
+  HAS_KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
+  HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
 
 jobs:
   build:
@@ -28,7 +33,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Store-Bundle (AAB, unsigniert) bauen
+      - name: Store-Bundle (AAB) bauen
         run: ./gradlew bundleRelease -Pstore --no-daemon
 
       - name: Dateien mit Versionsnummer benennen
@@ -44,7 +49,19 @@ jobs:
           echo "aab=$AAB" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Release erstellen
+      - name: Store-Bundle mit Upload-Schlüssel signieren
+        if: env.HAS_KEY == 'true'
+        env:
+          KEY_B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KEY_PW: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEY_B64" | base64 -d > upload.jks
+          cp "${{ steps.apk.outputs.aab }}" store-signed.aab
+          jarsigner -keystore upload.jks -storepass "$KEY_PW" -sigalg SHA256withRSA -digestalg SHA-256 store-signed.aab upload
+          rm upload.jks
+
+      - name: GitHub-Release erstellen
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.apk.outputs.tag }}
@@ -53,7 +70,30 @@ jobs:
             ${{ steps.apk.outputs.name }}
             ${{ steps.apk.outputs.aab }}
 
+      - name: Google Play – interner Test
+        if: env.HAS_PLAY == 'true' && env.HAS_KEY == 'true' && github.ref == 'refs/heads/main'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.luzari.qrscanner
+          releaseFiles: store-signed.aab
+          track: internal
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Google Play – Produktion
+        if: env.HAS_PLAY == 'true' && env.HAS_KEY == 'true' && github.ref == 'refs/heads/release'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.luzari.qrscanner
+          releaseFiles: store-signed.aab
+          track: production
+          status: completed
+          whatsNewDirectory: distribution/whatsnew
+
       - name: Direkter Download-Link
+        if: github.ref == 'refs/heads/main'
         run: |
           LINK="https://github.com/${{ github.repository }}/releases/download/${{ steps.apk.outputs.tag }}/${{ steps.apk.outputs.name }}"
           echo "### Download: [${{ steps.apk.outputs.name }}]($LINK)" >> "$GITHUB_STEP_SUMMARY"
