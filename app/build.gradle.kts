@@ -5,14 +5,17 @@ plugins {
 
 android {
     namespace = "com.luzari.qrscanner"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.luzari.qrscanner"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.1"
+
+        // nur ARM-Handys (fast alle) – hält die APK klein
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // Fester Schlüssel im Repo, damit neue Builds ohne Deinstallation über die alte Version installiert werden können.
@@ -29,7 +32,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            // Test-APK: fester Schlüssel aus dem Repo.
+            // Store-Build (./gradlew bundleRelease -Pstore): unsigniert, wird danach mit dem geheimen Upload-Schlüssel signiert.
+            signingConfig = if (project.hasProperty("store")) null else signingConfigs.getByName("debug")
         }
     }
 

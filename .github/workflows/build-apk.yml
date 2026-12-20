@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', 'store/**', 'README.md']
   workflow_dispatch:
 
 permissions:
@@ -21,19 +22,25 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: APK bauen
+      - name: Test-APK bauen
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: APK mit Versionsnummer benennen
+      - name: Store-Bundle (AAB, unsigniert) bauen
+        run: ./gradlew bundleRelease -Pstore --no-daemon
+
+      - name: Dateien mit Versionsnummer benennen
         id: apk
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
           TAG="v${VERSION}-build${{ github.run_number }}"
           NAME="QR-Scanner-${TAG}.apk"
+          AAB="QR-Scanner-${TAG}-unsigned.aab"
           cp app/build/outputs/apk/release/app-release.apk "$NAME"
+          cp app/build/outputs/bundle/release/app-release.aab "$AAB"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "aab=$AAB" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Release erstellen
@@ -41,7 +48,9 @@ jobs:
         with:
           tag_name: ${{ steps.apk.outputs.tag }}
           name: QR Scanner ${{ steps.apk.outputs.tag }}
-          files: ${{ steps.apk.outputs.name }}
+          files: |
+            ${{ steps.apk.outputs.name }}
+            ${{ steps.apk.outputs.aab }}
 
       - name: Direkter Download-Link
         run: |
