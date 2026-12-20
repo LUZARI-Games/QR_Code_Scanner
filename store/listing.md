@@ -46,7 +46,7 @@ Entwickelt in Deutschland von Luzari.
 
 ## Sonstiges
 - Kategorie: Tools
-- Kontakt-E-Mail: luzari.socialmedia@gmail.com
+- Kontakt-E-Mail: info@luzari-games.com
 - Website: https://luzari-studios.com
 - Datenschutzerklärung: https://luzari-games.github.io/QR_Code_Scanner/datenschutz.html
 - Grafiken: icon-512.png, feature-graphic-en.png, feature-graphic-de.png
