@@ -1,4 +1,5 @@
 name: Build APK
+# Baut bei jedem Push auf main eine Test-APK und ein unsigniertes Store-Bundle (AAB).
 
 on:
   push:
