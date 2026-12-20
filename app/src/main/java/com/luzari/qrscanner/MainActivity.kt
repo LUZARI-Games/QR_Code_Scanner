@@ -7,13 +7,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.method.LinkMovementMethod
+import android.annotation.SuppressLint
 import android.view.HapticFeedbackConstants
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
@@ -52,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile
     private var scanning = true
     private var cameraStarted = false
+    private var camera: Camera? = null
 
     private val requestPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -76,6 +80,8 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+
+        setupPinchZoom()
 
         findViewById<Button>(R.id.scanAgainButton).setOnClickListener { resetScan() }
         findViewById<Button>(R.id.permissionButton).setOnClickListener {
@@ -122,8 +128,26 @@ class MainActivity : AppCompatActivity() {
             analysis.setAnalyzer(cameraExecutor) { proxy -> analyze(proxy) }
 
             provider.unbindAll()
-            provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+            camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    // Zoom mit zwei Fingern: auseinanderziehen = näher ran, zusammenziehen = weiter weg
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupPinchZoom() {
+        val detector = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(d: ScaleGestureDetector): Boolean {
+                val cam = camera ?: return false
+                val state = cam.cameraInfo.zoomState.value ?: return false
+                val target = (state.zoomRatio * d.scaleFactor).coerceIn(state.minZoomRatio, state.maxZoomRatio)
+                cam.cameraControl.setZoomRatio(target)
+                return true
+            }
+        })
+        previewView.setOnTouchListener { _, event ->
+            detector.onTouchEvent(event)
+            true
+        }
     }
 
     @OptIn(ExperimentalGetImage::class)

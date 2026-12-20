@@ -11,8 +11,8 @@ android {
         applicationId = "com.luzari.qrscanner"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1.0"
 
         // nur ARM-Handys (fast alle) – hält die APK klein
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
