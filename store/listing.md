@@ -35,12 +35,13 @@ QR Scanner by Luzari ist der einfachste Weg, QR-Codes zu lesen.
 App öffnen – die Kamera startet sofort. Auf einen QR-Code halten – der Inhalt erscheint direkt. „Neu scannen“ tippen – fertig für den nächsten Code. Nicht mehr und nicht weniger.
 
 • Kamera startet sofort – kein zusätzliches Tippen
+• Mit zwei Fingern zoomen, auch für kleine oder weit entfernte Codes
 • Links, E-Mail-Adressen und Telefonnummern mit einem Tipp öffnen
 • Text per langem Drücken kopieren
 • Keine Werbung
 • Kein Konto, keine Anmeldung
 • Kamerabilder und gescannte Inhalte bleiben auf deinem Gerät
-• Klein, schnell und kostenlos
+• Klein und schnell
 
 Entwickelt in Deutschland von Luzari.
 
